@@ -997,7 +997,7 @@ if(k=='jump'){if(P.p.y<=(P.gy||0)+.01&&P.st>=28&&P.state=='idle'){P.vy=S.char?7:
 if(k=='parry'){if(P.p.y==(P.gy||0)&&(P.state=='idle'||P.state=='block'||P.state=='atk'&&P.done)){P.parry=T-(P.lb||-9)>.55;P.lb=T;set(P,'block',1)}return}
 if(P.state=='atk'&&P.done&&(k=='light'||k=='heavy')){P.queue=k;return}
 if(P.state!='idle'&&P.state!='block'&&!(k=='dodge'&&P.state=='atk'&&P.done))return;
-if(k=='dodge'&&P.st>=12){P.st-=12;set(P,'dodge',.75);(P.blobs||[]).forEach(b=>P.chest.remove(b));P.blobs=[];P.web=0;P.gt=0;P.queue=null;const m=moveVec();const ry=P.g.rotation.y;let side=m.l>.1?m.x*Math.cos(ry)-m.z*Math.sin(ry):0;if(Math.abs(side)<.25)side=(keys.KeyA||joy.x<-.2)?1:-1;P.ds=side>0?1:-1;tone(300,.1,'sine')}
+if(k=='dodge'&&P.st>=12){P.st-=12;set(P,'dodge',.75);(P.blobs||[]).forEach(b=>P.chest.remove(b));P.blobs=[];P.web=0;P.gt=0;P.queue=null;const m=moveVec();const ry=P.g.rotation.y,l=Math.hypot(m.x,m.z);P.dv=m.l>.1&&l>0?[m.x/l,m.z/l]:[-Math.sin(ry),-Math.cos(ry)];const front=P.dv[0]*Math.sin(ry)+P.dv[1]*Math.cos(ry),side=P.dv[0]*Math.cos(ry)-P.dv[1]*Math.sin(ry);P.ds=side>0?1:-1;P.df=Math.abs(front)>Math.abs(side)?Math.sign(front):0;tone(300,.1,'sine')}
 if((k=='light'||k=='heavy')&&P.st>8){const h=k=='heavy';aimTurn();P.combo=(T-P.last<.9)?(P.combo+1)%3:0;P.st-=h?28:14;P.atk={h,dmg:(h?38:17+P.combo*4)*CH[S.char].dmg*(1+S.up*.08)*(P.p.y>.3?1.4:1)*(P.counter>0?1.8:1)};P.counter=0;P.hn=h?(T-(P.lh||-9)<1.6?(P.hn+1)%3:0):0;if(h)P.lh=T;P.k=h?['h','spin3','v'][P.hn]:['h','t','v'][P.combo];P.hit=.45;set(P,'atk',(h?.8:.42)*(S.char?1.15:1))}
 if(k=='special'&&P.sp>=100){P.sp=0;tone(500,.6,'sawtooth');if(S.k){aimTurn();set(P,'spin',.5);dragon()}else if(S.char){const m=new THREE.Mesh(new THREE.CylinderGeometry(2,.4,4,12,4,true),new THREE.MeshBasicMaterial({color:0x8fd8ff,wireframe:true}));m.position.copy(P.p).y=2;sc.add(m);if(lock)face(P,lock.p);waves.push({m,p:m.position,d:new V(Math.sin(P.g.rotation.y),0,Math.cos(P.g.rotation.y)),t:0,got:new Set()});set(P,'spin',.6)}else{P.hits=new Set();P.gt=0;set(P,'rush',.45)}}}
 function rest(i){S.cp=i;S.seals=2;if(S.stage==8&&i==1){S.roof=true;S.clear8=true}store();const hp=P.p.clone();reset();P.p.copy(hp);msg('Progresso salvo');const L=S.up+1,max=L>=CAP();panel(`<h1>Altar de descanso</h1><p>Nível ${L} de 300. Limite nesta fase: ${CAP()}.</p><p>Essência: ${S.xp}. Vida ${maxHp()}, dano x${dm().toFixed(2)}.</p><button id="up" ${max||S.xp<cost()?'disabled':''}>${max?'Nível máximo da fase':'Subir nível ('+cost()+' de essência)'}</button><button id="go">Voltar ao caminho</button>${testing?`<p>Nível (desenvolvedor, 1 a 300): <input id="lv" type="number" min="1" max="300" value="${L}" style="width:5em;user-select:auto"><button id="slv">Aplicar</button></p><p>Armas: ${Object.entries(WPN).map(([k,v])=>`<button data-w="${k}">${v[0]}</button>`).join(' ')}</p>`:''}${S.stage==2&&S.boss2?'<button id="re">Enfrentar o Buda de novo</button>':''}`);
@@ -1120,7 +1120,7 @@ if(P.state=='idle'&&keys.KeyL&&P.p.y==(P.gy||0)){set(P,'block',1);P.parry=false}
 const running=(keys.ShiftLeft||run)&&m.l>.1&&P.state=='idle';
 if(P.state=='idle'){const v=m.l*(running?c.spd*1.5:c.spd*.75)*(1-.17*(P.web||0));tx=m.x*v;tz=m.z*v;if(lock&&!running)turn(Math.atan2(lock.p.x-P.p.x,lock.p.z-P.p.z),14);else if(m.l>.1)turn(Math.atan2(m.x,m.z),14)}
 const fw=[Math.sin(P.g.rotation.y),Math.cos(P.g.rotation.y)],go=v=>{tx=fw[0]*v;tz=fw[1]*v;acc=40};
-if(P.state=='dodge'){const v=6.5*(1-P.t/P.dur)+1.8;tx=fw[1]*v*P.ds;tz=-fw[0]*v*P.ds;acc=40;if((P.gt-=dt)<0&&P.t<.4){ghost(0x000000,.75);P.gt=.045}}
+if(P.state=='dodge'){const v=6.5*(1-P.t/P.dur)+1.8;tx=P.dv[0]*v;tz=P.dv[1]*v;acc=40;if((P.gt-=dt)<0&&P.t<.4){ghost(0x000000,.75);P.gt=.045}}
 if(P.state=='rush'){go(22);E.forEach(e=>{if(!P.hits.has(e)&&inArc(P,e,2,3.2)){P.hits.add(e);hurt(e,55*dm(),1)}});if((P.gt-=dt)<0){ghost();P.gt=.05}}
 if(P.state=='atk'){acc=30;if(P.t>P.dur*.3&&P.t<P.dur*.55)go(3);if(!P.done&&P.t>=P.dur*.52){P.done=true;tone(700,.07,'triangle');E.forEach(e=>{if(inArc(P,e,P.k=='spin3'?2.8:2.5,P.k=='spin3'?3.2:1.2)){const before=e.hp;hurt(e,P.atk.dmg,P.atk.h?1.1:.35);if(before>0){sparks(e.p);shake=Math.max(shake,P.atk.h?.25:.12);P.sp=Math.min(100,P.sp+(P.atk.h?20:12))}}});if(S.k&&!P.empty&&P.pe>0){P.pe-=20;if(P.pe<5){P.pe=0;P.empty=true}purpleCut(P,P.g.rotation.y,P.atk.h?1.8:1.1,18,.26,P.atk.dmg*.6)}P.last=T}}
 if(P.stuck>0){P.stuck-=dt;if(P.state!='dodge'){tx=tz=0;P.vx=P.vz=0}}
@@ -1322,9 +1322,13 @@ const R=h.v3={w,q:{},lag:new V(),vel:new V(),last:null,clip:'',blend:1};
 put('chest',h.chest);R.head=grp(h.chest,0,.55,0);put('head',R.head);
 R.tail=grp(R.head,0,.2,-.125);put('tail',R.tail);R.locks=[-1,1].map(q=>{const o=grp(R.head,q*.108,.17,.035);put(q<0?'lockR':'lockL',o);return o});
 h.A.slice(0,2).forEach((a,i)=>{const n=i?'L':'R';a.s.position.set((i?1:-1)*.23,.45,0);a.e.position.set(0,-.30,0);put('sh'+n,a.s);put('el'+n,a.e)});w.position.set(0,-.31,0);
-h.legs.forEach((l,i)=>{const n=i?'L':'R';l.k.position.set(0,-.47,0);put('th'+n,l.h);put('kn'+n,l.k)});
+h.legs.forEach((l,i)=>{const n=i?'L':'R';l.k.position.set(0,-.47,0);put('th'+n,l.h);
+const all=geo['kn'+n],A=all.attributes,part=[new THREE.BufferGeometry(),new THREE.BufferGeometry()],ids=[[],[]];
+for(let t=0;t<A.position.count;t+=3){const y=(A.position.getY(t)+A.position.getY(t+1)+A.position.getY(t+2))/3,wrap=A.color.getX(t)>.65&&A.color.getZ(t)>.55;ids[y<-.4&&!wrap?1:0].push(t,t+1,t+2)}
+part.forEach((g,j)=>{for(const key of['position','normal','color']){const a=[];for(const t of ids[j])a.push(A[key].getX(t),A[key].getY(t),A[key].getZ(t));g.setAttribute(key,new THREE.Float32BufferAttribute(a,3))}});
+geo['shin'+n]=part[0];geo['foot'+n]=part[1];put('shin'+n,l.k);l.foot=grp(l.k,0,-.45,0);put('foot'+n,l.foot).position.y=.45});
 R.skirt=D.sk.map(s=>({s,o:cloth(h.root,s.rows,s.cols,s.col)}));R.sleeve=[];h.wp=w};
-const Q=new THREE.Quaternion(),QA=new THREE.Quaternion(),v=new V(),down=new V(),p0=pose;
+const FLIP=new THREE.Quaternion(0,1,0,0),Q=new THREE.Quaternion(),QA=new THREE.Quaternion(),v=new V(),down=new V(),p0=pose;
 const leg=(h,l,u,out)=>{out.set(0,-.47*Math.min(1,u*2),0).applyQuaternion(l.h.quaternion).add(l.h.position);if(u>.5){v.set(0,-.45*(u*2-1),0).applyQuaternion(QA.copy(l.h.quaternion).multiply(l.k.quaternion));out.add(v)}return out};
 const LR=new V(),LL=new V();
 function clothes(h,dt){const R=h.v3,g=h.g,p=g.position;
@@ -1350,7 +1354,7 @@ const wind=Math.sin(T*2.3)*.07+Math.sin(T*5.1)*.03;R.tail.rotation.x=Math.max(-.
 R.locks.forEach((o,i)=>{o.rotation.x=-R.lag.z*2.5+wind*(i?1:.7);o.rotation.z=R.lag.x*2.5+Math.sin(T*3+i*2)*.05})}
 pose=function(h,dt,sp){p0(h,dt,sp);const R=h.v3;if(!R)return;const st=h.state,k=Math.max(0,Math.min(1,h.t/(h.dur||1))),air=h.p.y>(h.gy||0)+.08;
 let n='G',u=(T*.3)%1;
-if(st=='atk'){n=D.a[h.k]?h.k:'h';u=k}else if(st=='dodge'){n=h.ds>0?'dodgeL':'dodgeR';u=k}
+if(st=='atk'){n=D.a[h.k]?h.k:'h';u=k}else if(st=='dodge'){n=h.df>0?'run':h.df<0?'jump':h.ds>0?'dodgeL':'dodgeR';u=h.df>0?k*.99:k}
 else if(st=='block'){n='block';u=0}else if(st=='rush'){n='rush';u=k}else if(st=='spin'){n='spin3';u=k}else if(st=='seal'){n='seal';u=k}
 else if(st=='hit'){n='hit';u=k}else if(st=='tired'||st=='stagger'||st=='dead'){n='tired';u=Math.min(1,k*2)}
 else if(air){n='jump';u=(T*2)%1}else if(sp>.5){n=sp>5.2?'run':'walk';u=(h.walk/(PI*2))%1}
@@ -1362,6 +1366,15 @@ pos(h.chest);rot(h.chest);rot(R.head);rot(h.A[0].s);rot(h.A[0].e);rot(R.w);rot(h
 rot(h.legs[0].h);rot(h.legs[0].k);rot(h.legs[1].h);rot(h.legs[1].k);
 v.fromArray(m,o);const H=R.hip||(R.hip=v.clone());H.lerp(v,s);h.legs.forEach((l,i)=>l.h.position.set(H.x+(i?.11:-.11),H.y,H.z));
 h.root.position.set(0,0,0);h.root.rotation.set(0,st=='atk'&&h.k=='spin3'||st=='spin'?PI*2*k*k*(3-2*k):0,0);
+// pernas: gira cada uma no próprio eixo para os pés apontarem para a frente (a posição do joelho não muda)
+h.legs.forEach(l=>{l.h.quaternion.multiply(FLIP);const q=l.k.quaternion;q.set(-q.x,q.y,-q.z,q.w)});
+// pés: apoiados no chão quando baixos, acompanhando a canela quando levantados
+h.g.updateMatrixWorld(true);h.legs.forEach(l=>{l.foot.getWorldPosition(v);const w=st=='dead'?0:Math.max(.3,Math.min(1,1-(v.y-h.p.y-.1)/.25));
+l.k.getWorldQuaternion(Q).invert();h.root.getWorldQuaternion(QA);Q.multiply(QA);l.foot.quaternion.identity().slerp(Q,w)});
+// espada: cabo dentro do punho e nunca alinhado com o antebraço
+{const d=v.set(0,0,1).applyQuaternion(R.w.quaternion),ang=Math.acos(Math.max(-1,Math.min(1,-d.y))),min=st=='atk'&&n!='t'?.9:.7,max=2.2,fix=ang<min?min-ang:ang>max?max-ang:0;
+if(fix){const ax=new V(-d.z,0,d.x);if(ax.lengthSq()<1e-6)ax.set(-1,0,0);R.w.quaternion.premultiply(Q.setFromAxisAngle(ax.normalize(),fix))}
+R.w.position.set(0,0,-.1).applyQuaternion(R.w.quaternion);R.w.position.y-=.335}
 clothes(h,dt)}}
 </script>
 </body></html>
