@@ -354,11 +354,12 @@ const ONI2={"c|navy":["1QIrPggSCL3udQa5w5AqPggSCL3y5n28gMslPggSCL3N8fm8IJ8dPggSC
 {const m0=mecha;mecha=function(h){h=m0(h);h.g.traverse(o=>{if(o.isMesh)o.visible=false});
 const mt={};for(const n in ONIC)mt[n]=new THREE.MeshStandardMaterial({color:ONIC[n],flatShading:false,vertexColors:true,side:THREE.DoubleSide,roughness:{steel:.15,gold:.22,red:.16,mask:.2,arm:.24,horn:.3}[n]??.75,metalness:{steel:.8,gold:.65,arm:.3,red:.3,horn:.2,mask:.1}[n]??.04,emissive:{eye:0x996600,red:0x3c080b,mask:0x1c0504}[n]||0});
 for(const n in mt)mt[n].vertexColors=false;
-h.A.forEach((a,i)=>{a.w=a.e.children[a.e.children.length-1];if(i>1)a.s.position.set(i%2?.23:-.23,.3,-.04)});
+h.A.forEach((a,i)=>{a.w=a.e.children[a.e.children.length-1];if(i>1)a.s.position.set(i%2?.23:-.23,.3,-.04);else a.s.position.set(i?.3:-.3,.56,0)});
 const J={c:h.chest};h.A.forEach((a,i)=>{J['s'+i]=a.s;J['e'+i]=a.e;J['w'+i]=a.w});h.legs.forEach((l,i)=>{J['h'+i]=l.h;J['k'+i]=l.k});
 for(const key in ONI2){const[j,c]=key.split('|'),dec=x=>Uint8Array.from(atob(x),y=>y.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(dec(ONI2[key][0])),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(dec(ONI2[key][1])),1));g.computeVertexNormals();
-const o=new THREE.Mesh(g,mt[c]);o.castShadow=o.receiveShadow=true;J[j].add(o);J[j].children.unshift(J[j].children.pop());if(j=='c'&&c=='mask')h.mask=o}
+const o=new THREE.Mesh(g,mt[c]);o.castShadow=o.receiveShadow=true;J[j].add(o);J[j].children.unshift(J[j].children.pop());o.userData.oni=1;if(j=='c'&&c=='mask')h.mask=o}
 h.B=mt.navy;h.oni=J;return h};
+const r0=ronin;ronin=function(h,b){h=r0(h,b);if(h.oni)h.g.traverse(o=>{if(o.isMesh)o.visible=!!o.userData.oni});return h};
 const p4=pose,cl=x=>Math.max(0,Math.min(1,x)),amo=(n,u)=>{const c=ONIA[n],f=cl(u)*24,i=Math.min(23,f|0),t=f-i;return c[i].map((v,k)=>v+(c[i+1][k]-v)*t)},mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
 pose=function(h,dt,sp){if(!h.oni||h.state=='dead'||h.deathT!=null)return p4(h,dt,sp);let q,rate=10;
 if(h.sit||h.bend)q=mix(mix(amo('idle',0),amo('sit',0),h.sit||0),amo('reach',0),h.bend||0);
