@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+# arquivos que o montador precisa ler byte a byte
+Source/** -text
+Assets/** binary
+index.html -text

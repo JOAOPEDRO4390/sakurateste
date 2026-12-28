@@ -1,0 +1,14 @@
+
+:root{--bg:#171226;--tx:#f3e9e4;--pk:#f0a6bd;--gd:#d9b36c;color-scheme:dark}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Shippori Mincho',serif;touch-action:none}
+canvas{position:fixed;inset:0}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:4px;padding:16px 8vw;background:linear-gradient(90deg,#171226ee 30%,transparent 80%);overflow:auto;touch-action:pan-y}
+h1{margin:0 0 8px;font-size:clamp(24px,6vw,48px);color:var(--pk)}p{margin:4px 0;max-width:34em;font-size:14px}
+button{font:inherit;color:var(--tx);background:#171226bb;border:1px solid var(--gd);padding:5px 16px;border-radius:2px}button:disabled{opacity:.4}
+#hud{position:fixed;left:max(12px,env(safe-area-inset-left));top:10px;pointer-events:none}
+.bar{height:9px;background:#0008;margin:4px 0;border:1px solid #fff3}.bar i{display:block;height:100%}
+#boss{position:fixed;left:25%;right:25%;top:58px;text-align:center;font-size:13px;pointer-events:none}
+#msg{position:fixed;top:30%;width:100%;text-align:center;font-size:clamp(20px,4vw,36px);color:var(--gd);text-shadow:0 2px 8px #000;pointer-events:none;padding:0 16px}
+#pad button{position:fixed;width:58px;height:58px;border-radius:50%;padding:0;font-size:12px;touch-action:none}
+#stick{position:fixed;width:100px;height:100px;border-radius:50%;border:2px solid #fff5;pointer-events:none;display:none}
+.h{display:none!important}

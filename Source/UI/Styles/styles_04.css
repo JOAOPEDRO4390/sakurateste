@@ -1,0 +1,6 @@
+
+#hud{padding:8px 0 0 104px;min-height:112px}
+#face{position:absolute;left:0;top:0;width:104px;height:104px}#face img{position:absolute}
+#fp{left:27px;top:27px;width:50px;height:50px;border-radius:50%;background:radial-gradient(#5a1c22,#140c10);object-fit:cover}
+#ff{inset:0;width:104px;height:104px}
+#face::after{content:'侍';position:absolute;right:4px;bottom:4px;font-size:13px;padding:0 4px;background:#7d1418;border:1px solid #b8964f}
