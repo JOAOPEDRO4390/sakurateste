@@ -1,0 +1,10 @@
+# sistema e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+__pycache__/
+*.blend1
+# copias antigas do jogo
+skura v *.html
+*.zip

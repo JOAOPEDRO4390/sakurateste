@@ -1,0 +1,5 @@
+
+#msg{top:88px!important;right:max(10px,env(safe-area-inset-right))!important;left:auto!important;width:auto!important;max-width:min(40vw,270px)!important;text-align:right!important;font-size:clamp(11px,1.5vw,15px)!important;line-height:1.35;padding:0!important}
+#boss{top:6px!important;left:35%!important;right:35%!important;font-size:11px!important}
+#boss .bar{height:5px!important;margin:2px 0!important}
+@media (max-width:700px){#boss{left:42%!important;right:14%!important;font-size:10px!important}}
